@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SupportRetentionTest extends TestCase
@@ -28,6 +29,19 @@ class SupportRetentionTest extends TestCase
 
         $this->seed(RoleSeeder::class);
         config(['support_chat.retention_days' => 365, 'support_chat.retention_enabled' => false]);
+    }
+
+    public function test_support_index_names_fit_mysql_identifier_limit(): void
+    {
+        foreach ([
+            'administrator_support_availability',
+            'support_conversations',
+            'support_messages',
+        ] as $table) {
+            foreach (Schema::getIndexes($table) as $index) {
+                $this->assertLessThanOrEqual(64, strlen($index['name']), $table.' '.$index['name']);
+            }
+        }
     }
 
     public function test_dry_run_does_not_delete_expired_conversations(): void

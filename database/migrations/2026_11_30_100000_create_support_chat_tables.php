@@ -17,7 +17,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique('user_id');
-            $table->index(['status', 'last_heartbeat_at']);
+            $table->index(['status', 'last_heartbeat_at'], 'admin_support_availability_heartbeat');
         });
 
         Schema::create('support_conversations', function (Blueprint $table) {
