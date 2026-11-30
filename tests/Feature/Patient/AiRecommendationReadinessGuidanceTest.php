@@ -37,6 +37,40 @@ class AiRecommendationReadinessGuidanceTest extends TestCase
         Http::preventStrayRequests();
     }
 
+    public function test_throat_follow_up_stops_repeat_questions_and_uses_the_catalog(): void
+    {
+        $clinic = $this->eligibleClinic();
+        Doctor::query()->create([
+            'clinic_id' => $clinic->id,
+            'display_name' => 'Catalog ENT Doctor',
+            'specialization' => 'Otolaryngologist (Ears, Nose, Throat)',
+            'status' => DoctorStatus::Active,
+            'data_source' => HospitalDataSource::Development,
+        ]);
+        $this->fakeClaude([
+            'type' => 'clarification',
+            'question' => 'Biglaan po ba itong nagsimula, o unti-unti?',
+        ]);
+
+        $result = $this->service()->guide(
+            'Sa lalamunan po, dalawang araw na. Wala naman akong hirap sa paghinga.',
+            new AiConversationState(
+                turns: [
+                    ['role' => 'user', 'content' => 'Masakit po.'],
+                    ['role' => 'assistant', 'content' => 'Saan po ito nararamdaman?'],
+                ],
+                openingConcern: 'Masakit po.',
+                clarificationCount: 1,
+                askedQuestions: ['Saan po ito nararamdaman?'],
+                replyLanguage: 'filipino',
+            ),
+        );
+
+        $this->assertSame(AiGuidanceType::Recommendation, $result->type);
+        $this->assertSame('Otolaryngologist (Ears, Nose, Throat)', $result->specialization);
+        $this->assertStringContainsString('hindi diagnosis', (string) $result->reason);
+    }
+
     public function test_chronic_back_pain_with_duration_and_severity_still_asks_precise_location(): void
     {
         $this->eligibleClinic();

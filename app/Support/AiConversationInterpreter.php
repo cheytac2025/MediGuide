@@ -35,7 +35,11 @@ final class AiConversationInterpreter
     {
         $opening = AiVisitorReply::firstStatedConcern($state->openingConcern, $state->turns, $latestConcern) ?? '';
 
-        $kind = self::concernKind($opening);
+        // A vague opening such as "Masakit po" can be named by a later message.
+        // An opening that already names one concern stays that concern, so an
+        // added symptom does not restart the conversation as a new complaint.
+        // Negated findings are removed first so "wala akong lagnat" is not fever.
+        $kind = self::concernKindFromConversation($opening, $state, $latestConcern);
         $anchor = self::anchorFor($kind);
         $lastTopic = null;
         $facts = [
@@ -432,6 +436,8 @@ final class AiConversationInterpreter
             $facts['answered'] = self::rememberTopic($facts['answered'], self::TOPIC_SEVERITY);
         }
 
+        $facts = self::extractVolunteeredFindings($facts, $message, $kind);
+
         $impact = self::extractFunctionalImpact($message);
 
         if ($impact !== null) {
@@ -440,6 +446,123 @@ final class AiConversationInterpreter
         } elseif ($lastTopic === self::TOPIC_FUNCTIONAL_IMPACT) {
             $facts['functional_impact'] = self::bounded($message);
             $facts['answered'] = self::rememberTopic($facts['answered'], self::TOPIC_FUNCTIONAL_IMPACT);
+        }
+
+        return $facts;
+    }
+
+    /**
+     * Visitor text used only to name the concern. Denials are removed so a
+     * negated symptom is not treated as a new complaint.
+     */
+    private static function concernKindFromConversation(string $opening, AiConversationState $state, string $latestConcern): string
+    {
+        $openingKind = self::concernKind(self::withoutNegatedFindings($opening));
+
+        if ($openingKind !== 'other') {
+            return $openingKind;
+        }
+
+        $later = [];
+
+        foreach ($state->turns as $turn) {
+            if ($turn['role'] === 'user' && trim($turn['content']) !== trim($opening)) {
+                $later[] = $turn['content'];
+            }
+        }
+
+        if ($latestConcern !== '' && trim($latestConcern) !== trim($opening)) {
+            $later[] = $latestConcern;
+        }
+
+        $laterKind = self::concernKind(self::withoutNegatedFindings(implode("\n", $later)));
+
+        return $laterKind === 'other' ? $openingKind : $laterKind;
+    }
+
+    private static function withoutNegatedFindings(string $text): string
+    {
+        $patterns = [
+            '/\b(?:wala|walang|hindi|hinde|no|not|without)\b(?:\s+\p{L}+){0,8}\s+(?:lagnat|fever|nilalagnat|ubo|cough|suka|vomiting|hilo|dizziness|dizzy)\b/iu',
+            '/\b(?:wala|walang|hindi|hinde|no|not|without)\b(?:\s+\p{L}+){0,8}\s+(?:hirap(?:\s+\p{L}+){0,4}\s+)?(?:paghinga|huminga|breathing|trouble breathing|difficulty breathing)\b/iu',
+        ];
+
+        foreach ($patterns as $pattern) {
+            $text = preg_replace($pattern, ' ', $text) ?? $text;
+        }
+
+        return $text;
+    }
+
+    /**
+     * @param  array{
+     *     location: ?string,
+     *     duration: ?string,
+     *     onset: ?string,
+     *     severity: ?string,
+     *     frequency: ?string,
+     *     functional_impact: ?string,
+     *     associated: list<string>,
+     *     denied: list<string>,
+     *     unknown: list<string>,
+     *     answered: list<string>
+     * }  $facts
+     * @return array{
+     *     location: ?string,
+     *     duration: ?string,
+     *     onset: ?string,
+     *     severity: ?string,
+     *     frequency: ?string,
+     *     functional_impact: ?string,
+     *     associated: list<string>,
+     *     denied: list<string>,
+     *     unknown: list<string>,
+     *     answered: list<string>
+     * }
+     */
+    private static function extractVolunteeredFindings(array $facts, string $message, string $kind): array
+    {
+        $normalized = AiVisitorReply::normalize($message);
+
+        if ($normalized === '') {
+            return $facts;
+        }
+
+        $found = false;
+        $negated = static function (string $symptom) use ($normalized): bool {
+            return preg_match(
+                '/\b(?:wala|walang|hindi|hinde|no|not|without)\b(?:\s+\p{L}+){0,8}\s+'.$symptom.'\b/u',
+                $normalized,
+            ) === 1;
+        };
+
+        if ($negated('(?:hirap(?:\s+\p{L}+){0,4}\s+)?(?:paghinga|huminga|breathing|trouble breathing|difficulty breathing)')) {
+            $facts['denied'][] = 'breathing_difficulty';
+            $found = true;
+        } elseif (preg_match('/\b(?:hirap sa paghinga|hirap huminga|trouble breathing|difficulty breathing|nahihirapan(?:g)? huminga)\b/u', $normalized)) {
+            $facts['associated'][] = 'breathing difficulty';
+            $found = true;
+        }
+
+        if ($negated('(?:lagnat|fever|nilalagnat)')) {
+            $facts['denied'][] = 'fever';
+            $found = true;
+        } elseif ($kind !== 'fever' && preg_match('/\b(?:may lagnat|nilalagnat|may fever|have a fever|with fever)\b/u', $normalized)) {
+            $facts['associated'][] = 'fever';
+            $found = true;
+        }
+
+        if (preg_match('/\b(?:kaya(?:\s+\p{L}+){0,3}\s+lumunok|can swallow|able to swallow|no trouble swallowing)\b/u', $normalized)) {
+            $facts['associated'][] = 'able to swallow';
+            $found = true;
+        }
+
+        if (preg_match('/\b(?:wala nang iba|wala na(?:\s+po)?(?:ng)? iba|nothing else|no other symptoms|wala nang nararamdaman)\b/u', $normalized)) {
+            $found = true;
+        }
+
+        if ($found) {
+            $facts['answered'] = self::rememberTopic($facts['answered'], self::TOPIC_ASSOCIATED);
         }
 
         return $facts;
@@ -546,6 +669,7 @@ final class AiConversationInterpreter
             'skin' => 'skin',
             'ear' => 'ear',
             'eye' => 'eye',
+            'throat' => 'throat',
             'dental' => 'tooth',
             'vomiting' => 'abdomen',
             default => null,
@@ -591,6 +715,10 @@ final class AiConversationInterpreter
         }
 
         $normalized = AiVisitorReply::normalize($text);
+
+        if (preg_match('/\b(lalamunan|throat|sore throat)\b/u', $normalized)) {
+            return 'throat';
+        }
 
         if (preg_match('/\b(tuhod|knee)\b/u', $normalized)) {
             return 'knee';

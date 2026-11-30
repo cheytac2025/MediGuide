@@ -95,6 +95,15 @@ final class AiRecommendationReadiness
             return $signals >= 2;
         }
 
+        if ($facts->concernKind === 'multiple') {
+            // A body-part word inside a mixed complaint is not enough by itself.
+            // Duration or an explicit primary concern can still allow routing.
+            return $facts->hasUsableDuration()
+                || $facts->hasUsableSeverity()
+                || $facts->hasTopic(AiConversationInterpreter::TOPIC_ASSOCIATED)
+                || $facts->hasTopic('primary');
+        }
+
         return $facts->hasUsableDuration()
             || $facts->hasUsableLocation()
             || $facts->hasUsableSeverity()

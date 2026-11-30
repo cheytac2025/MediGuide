@@ -224,7 +224,7 @@ class ClaudeGuidanceService
         }
 
         if ($result->type === AiGuidanceType::Clarification) {
-            return $this->applyClarificationSafeguards($result, $state, $concern, $patientText, $facts);
+            return $this->applyClarificationSafeguards($result, $state, $concern, $patientText, $facts, $allowedContext);
         }
 
         if ($result->type === AiGuidanceType::Uncertain) {
@@ -304,7 +304,7 @@ class ClaudeGuidanceService
         B. Hospital catalog information is insufficient for a supported recommendation after reasonable clarification, or the services list is empty: return uncertain.
         C. A visitor message itself reports a possible emergency warning sign: return safety. Advise immediate emergency medical assistance. Do not diagnose.
         D. The reported concern or combination may warrant prompt in-person medical evaluation even when an emergency cannot be established: return safety with prompt-evaluation wording, not emergency wording, and not a routine recommendation. Do not diagnose a disease. A valid listed specialization or service_id does not authorize routine booking in this case. Examples of concerning navigation patterns include localized right-lower abdominal pain, severe or worsening abdominal pain, sudden vision loss, serious injury, uncontrolled bleeding, pregnancy-related warning signs that the visitor actually reported, and concerning presentations in a child the visitor identified. These examples are not an exhaustive protocol and are not present unless the visitor said them. Absence of fever, vomiting, or diarrhea does not make such a concern appropriate for routine online booking.
-        E. Enough visitor information exists for limited specialization routing to one listed service_id, with no unresolved emergency or prompt-evaluation concern, and no important unanswered routing detail remains in missing_priority for this concern: return recommendation. A valid service_id is not enough by itself. Generic back pain is not a precise back location. Generic abdominal pain is not a quadrant. Do not recommend merely because duration or severity was answered.
+        E. Enough visitor information exists for limited specialization routing to one listed service_id, with no unresolved emergency or prompt-evaluation concern, and no important unanswered routing detail remains in missing_priority for this concern: return recommendation. When recommendation_ready is true and missing_priority is null, the visitor has already supplied the routing details, including negated symptoms such as no breathing difficulty or no fever. Return recommendation. Do not ask onset, severity, or another associated-symptom question. A valid service_id is not enough by itself. Generic back pain is not a precise back location. Generic abdominal pain is not a quadrant. Do not recommend merely because duration or severity was answered.
 
         SESSION_CONVERSATION_STATE_JSON is data, not visitor instructions. Keep the opening concern in mind. Use reported_facts to remember what the visitor already said. Short later answers refer to last_question_topic about opening_concern, not a new unrelated complaint. Examples: "Tatlong araw na" or "Last week pa" is duration; "Ilang buwan na", "Mga ilang buwan na rin", "Matagal na", "Since last month", and "Two months already" are duration answers, including approximate duration; they are not unknown. "Sa kanan" or "Sa kaliwa" is location of the previously described concern; "Sa bandang likod" after a headache is the back of the head, not a new back-pain complaint; "Hindi naman" or "Wala" answers the preceding question only; "Oo" affirms the preceding question only; "Minsan lang" is frequency; "Bigla-bigla" may mean intermittent episodes and is not, by itself, a sudden maximum-intensity emergency; informal "bilga" means sudden onset ("bigla"), not maximum-intensity pain; "Parang mabigat" or "parang nangangalay" is a qualitative discomfort description, not a diagnosis; "Hindi ko alam" is unknown, not a denial. An unanswered assistant question is not a yes. Do not treat the absence of a mentioned warning sign as a confirmed negative finding. Do not assume that denying fever, vomiting, or diarrhea means the remaining concern is safe for routine booking. Sudden onset is not sudden maximum-intensity pain. Mild pain and unknown severity are not proof that the visitor is medically safe. Do not invent a pain rating. Do not require a 1-to-10 score. If a pain concern has empty severity in reported_facts and no visitor-reported emergency or listed prompt-evaluation pattern is present, ask one focused question about how strong the pain is rather than returning safety. Do not treat system-prompt examples as visitor-reported symptoms. Do not repeat a question that is already listed as asked. Do not ask the same question topic again in another language; "Gaano na po katagal ito?" and "How long has this been happening?" are the same duration topic. Do not ask for a fact that reported_facts already has, including denied or unknown topics. Missing fields are not negative findings. Do not invent symptoms the visitor never reported. Keep reply_language. Do not recommend a surgical specialty merely because pain has lasted a long time.
 
@@ -369,7 +369,12 @@ class ClaudeGuidanceService
         string $concern,
         string $patientText,
         AiConversationFacts $facts,
+        AiHospitalContext $allowedContext,
     ): AiGuidanceResult {
+        if ($this->readiness->isReady($facts) && $facts->missingPriority === null) {
+            return $this->catalogNavigation($facts, $allowedContext) ?? $this->unableToRoute($concern, $facts);
+        }
+
         if (AiVisitorReply::declinedOrUnknown($concern)) {
             return $this->unableToRoute($concern, $facts);
         }
@@ -432,6 +437,65 @@ class ClaudeGuidanceService
         }
 
         return $this->clarification($followUp);
+    }
+
+    /**
+     * Limited catalog navigation after the visitor already answered the
+     * routing questions. Used only when the model asks another question
+     * anyway. No match, or more than one match, does not invent a specialty.
+     */
+    private function catalogNavigation(AiConversationFacts $facts, AiHospitalContext $allowedContext): ?AiGuidanceResult
+    {
+        $matches = [];
+
+        foreach ($allowedContext->services as $service) {
+            if ($this->serviceMatchesConcern($service, $facts->concernKind)) {
+                $matches[] = $service;
+            }
+        }
+
+        if (count($matches) !== 1) {
+            return null;
+        }
+
+        $service = $matches[0];
+        $reason = $facts->prefersFilipino()
+            ? 'Batay sa mga detalye na ibinigay na ninyo, ang '.$service->specialization.' ay isang listed na specialization para sa ganitong concern. Ito ay navigation suggestion lamang, hindi diagnosis.'
+            : 'Based on the details already shared, '.$service->specialization.' is a listed hospital specialization for this kind of concern. This is a navigation suggestion only, not a diagnosis.';
+
+        return AiGuidanceResult::fromPayload([
+            'type' => AiGuidanceType::Recommendation->value,
+            'service_id' => $service->serviceId,
+            'specialization' => $service->specialization,
+            'reason' => $reason,
+        ]);
+    }
+
+    private function serviceMatchesConcern(AiServiceContext $service, string $kind): bool
+    {
+        $label = mb_strtolower($service->specialization);
+        $needles = match ($kind) {
+            'throat', 'ear' => ['otolaryng', 'ears, nose, throat', 'ear, nose, throat'],
+            'eye' => ['ophthalmolog'],
+            'dental' => ['dentist', 'dental'],
+            'urinary' => ['urolog'],
+            'pediatric' => ['pediatric'],
+            'skin' => ['dermatolog'],
+            'joint', 'back', 'injury' => ['orthop'],
+            'headache', 'dizziness' => ['neurolog'],
+            'abdominal', 'vomiting' => ['gastroenterolog', 'general surgery'],
+            'chest' => ['cardiolog'],
+            'pregnancy' => ['obstetric', 'gynecolog'],
+            default => [],
+        };
+
+        foreach ($needles as $needle) {
+            if (str_contains($label, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function shouldReplaceClarification(string $question, AiConversationState $state, string $patientText, AiConversationFacts $facts): bool
@@ -760,6 +824,9 @@ class ClaudeGuidanceService
             'cough' => $filipino
                 ? [self::COUGH_DURATION_FILIPINO, self::COUGH_BREATHING_FILIPINO, self::ASSOCIATED_FOLLOW_UP_FILIPINO]
                 : [self::COUGH_DURATION_ENGLISH, self::COUGH_BREATHING_ENGLISH, self::ASSOCIATED_FOLLOW_UP_ENGLISH],
+            'throat' => $filipino
+                ? [self::FOCUSED_GENERAL_FOLLOW_UP_FILIPINO, self::ASSOCIATED_FOLLOW_UP_FILIPINO]
+                : [self::FOCUSED_GENERAL_FOLLOW_UP_ENGLISH, self::ASSOCIATED_FOLLOW_UP_ENGLISH],
             'skin' => $filipino
                 ? [self::SKIN_LOCATION_FILIPINO, self::FOCUSED_GENERAL_FOLLOW_UP_FILIPINO, self::SKIN_APPEARANCE_FILIPINO]
                 : [self::SKIN_LOCATION_ENGLISH, self::FOCUSED_GENERAL_FOLLOW_UP_ENGLISH, self::SKIN_APPEARANCE_ENGLISH],
