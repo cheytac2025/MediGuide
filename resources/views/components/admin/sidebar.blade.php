@@ -11,6 +11,7 @@
         ['key' => 'doctors', 'label' => 'Doctors', 'icon' => 'user', 'route' => 'admin.doctors', 'enabled' => true],
         ['key' => 'hospital-staff', 'label' => 'Hospital Staff', 'icon' => 'badge', 'route' => 'admin.hospital-staff', 'enabled' => true],
         ['key' => 'accounts', 'label' => 'User Accounts', 'icon' => 'clipboard', 'route' => 'admin.users', 'enabled' => true],
+        ['key' => 'support', 'label' => 'Support Inbox', 'icon' => 'chat', 'route' => 'admin.support.index', 'enabled' => true],
     ];
 @endphp
 
@@ -51,6 +52,9 @@
                 >
                     <x-patient.icon :name="$isActive && $link['icon'] === 'home' ? 'home-solid' : $link['icon']" class="mg-nav-icon" />
                     <span>{{ $link['label'] }}</span>
+                    @if ($link['key'] === 'support' && ($admin['unread_support'] ?? 0) > 0)
+                        <span class="mg-nav-dot" aria-hidden="true"></span>
+                    @endif
                 </a>
             @else
                 <span class="mg-nav-link is-disabled" aria-disabled="true">

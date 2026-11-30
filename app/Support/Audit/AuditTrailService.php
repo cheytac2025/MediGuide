@@ -11,6 +11,7 @@ use App\Models\Department;
 use App\Models\Doctor;
 use App\Models\DoctorSchedule;
 use App\Models\Patient;
+use App\Models\SupportConversation;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
@@ -252,6 +253,7 @@ class AuditTrailService
             Doctor::class => 'doctor',
             DoctorSchedule::class => 'schedule',
             Department::class => 'department',
+            SupportConversation::class => 'support_conversation',
             default => 'record',
         };
     }

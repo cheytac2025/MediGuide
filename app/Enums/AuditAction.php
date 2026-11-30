@@ -59,4 +59,18 @@ enum AuditAction: string
     case PatientInstructionsPublished = 'doctor.instructions.published';
     case IntegrityFailed = 'security.integrity.failed';
     case AuthorizationDenied = 'security.authorization.denied';
+    case SupportConversationStarted = 'support.conversation.started';
+    case SupportMessageSent = 'support.message.sent';
+    case SupportHumanRequested = 'support.human.requested';
+    case SupportAiReplied = 'support.ai.replied';
+    case SupportAiFailed = 'support.ai.failed';
+    case SupportAdminAccepted = 'support.admin.accepted';
+    case SupportAdminReplied = 'support.admin.replied';
+    case SupportAdminTakeover = 'support.admin.takeover';
+    case SupportConversationEscalated = 'support.conversation.escalated';
+    case SupportConversationResolved = 'support.conversation.resolved';
+    case SupportConversationReopened = 'support.conversation.reopened';
+    case SupportConversationClosed = 'support.conversation.closed';
+    case SupportAvailabilityChanged = 'support.availability.changed';
+    case SupportRetentionPurged = 'support.retention.purged';
 }

@@ -98,5 +98,30 @@ class AppServiceProvider extends ServiceProvider
                     ], 429, $headers);
                 });
         });
+
+        RateLimiter::for('support-chat', function (Request $request) {
+            $key = $request->user()?->id ?: $request->ip();
+
+            // Caps patient messages that can invoke Claude.
+            return Limit::perMinute(8)->by('support-chat:'.$key);
+        });
+
+        RateLimiter::for('support-poll', function (Request $request) {
+            $key = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(20)->by('support-poll:'.$key);
+        });
+
+        RateLimiter::for('support-chat-admin', function (Request $request) {
+            $key = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(40)->by('support-chat-admin:'.$key);
+        });
+
+        RateLimiter::for('support-heartbeat', function (Request $request) {
+            $key = $request->user()?->id ?: $request->ip();
+
+            return Limit::perMinute(30)->by('support-heartbeat:'.$key);
+        });
     }
 }

@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\ClinicController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DepartmentController;
 use App\Http\Controllers\Admin\DoctorController as AdminDoctorController;
+use App\Http\Controllers\Admin\SupportAvailabilityController;
+use App\Http\Controllers\Admin\SupportInboxController;
 use App\Http\Controllers\Admin\UserAccountController;
 use App\Http\Controllers\AiDisclaimerController;
 use App\Http\Controllers\Auth\AccountActivationController;
@@ -24,6 +26,7 @@ use App\Http\Controllers\Patient\DashboardController;
 use App\Http\Controllers\Patient\NotificationController;
 use App\Http\Controllers\Patient\PatientAppointmentController;
 use App\Http\Controllers\Patient\ProfileController;
+use App\Http\Controllers\Patient\SupportChatController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use App\Http\Controllers\Staff\StaffAppointmentController;
 use App\Http\Controllers\Staff\StaffAppointmentRescheduleController;
@@ -105,6 +108,35 @@ Route::middleware('auth')->group(function () {
             Route::patch('/patient/appointments/{appointment}/cancel', [PatientAppointmentController::class, 'cancel'])
                 ->whereNumber('appointment')
                 ->name('patient.appointments.cancel');
+
+            Route::get('/patient/support', [SupportChatController::class, 'index'])
+                ->name('patient.support.index');
+            Route::get('/patient/support/new', [SupportChatController::class, 'create'])
+                ->name('patient.support.create');
+            Route::post('/patient/support', [SupportChatController::class, 'store'])
+                ->middleware('throttle:support-chat')
+                ->name('patient.support.store');
+            Route::get('/patient/support/{conversation}', [SupportChatController::class, 'show'])
+                ->whereNumber('conversation')
+                ->name('patient.support.show');
+            Route::get('/patient/support/{conversation}/messages', [SupportChatController::class, 'messages'])
+                ->middleware('throttle:support-poll')
+                ->whereNumber('conversation')
+                ->name('patient.support.messages');
+            Route::post('/patient/support/{conversation}/messages', [SupportChatController::class, 'storeMessage'])
+                ->middleware('throttle:support-chat')
+                ->whereNumber('conversation')
+                ->name('patient.support.messages.store');
+            Route::post('/patient/support/{conversation}/request-human', [SupportChatController::class, 'requestHuman'])
+                ->middleware('throttle:support-chat')
+                ->whereNumber('conversation')
+                ->name('patient.support.request-human');
+            Route::post('/patient/support/{conversation}/close', [SupportChatController::class, 'close'])
+                ->whereNumber('conversation')
+                ->name('patient.support.close');
+            Route::post('/patient/support/{conversation}/reopen', [SupportChatController::class, 'reopen'])
+                ->whereNumber('conversation')
+                ->name('patient.support.reopen');
         });
     });
 
@@ -257,6 +289,34 @@ Route::middleware('auth')->group(function () {
         Route::post('/admin/users/{user}/invitation/claim', [UserAccountController::class, 'sendClaimInvitation'])
             ->whereNumber('user')
             ->name('admin.users.invitation.claim');
+
+        Route::get('/admin/support', [SupportInboxController::class, 'index'])
+            ->name('admin.support.index');
+        Route::get('/admin/support/{conversation}', [SupportInboxController::class, 'show'])
+            ->whereNumber('conversation')
+            ->name('admin.support.show');
+        Route::get('/admin/support/{conversation}/messages', [SupportInboxController::class, 'messages'])
+            ->middleware('throttle:support-poll')
+            ->whereNumber('conversation')
+            ->name('admin.support.messages');
+        Route::post('/admin/support/{conversation}/accept', [SupportInboxController::class, 'accept'])
+            ->whereNumber('conversation')
+            ->name('admin.support.accept');
+        Route::post('/admin/support/{conversation}/reply', [SupportInboxController::class, 'reply'])
+            ->middleware('throttle:support-chat-admin')
+            ->whereNumber('conversation')
+            ->name('admin.support.reply');
+        Route::post('/admin/support/{conversation}/resolve', [SupportInboxController::class, 'resolve'])
+            ->whereNumber('conversation')
+            ->name('admin.support.resolve');
+        Route::post('/admin/support/{conversation}/reopen', [SupportInboxController::class, 'reopen'])
+            ->whereNumber('conversation')
+            ->name('admin.support.reopen');
+        Route::patch('/admin/support-availability', [SupportAvailabilityController::class, 'update'])
+            ->name('admin.support.availability');
+        Route::post('/admin/support-availability/heartbeat', [SupportAvailabilityController::class, 'heartbeat'])
+            ->middleware('throttle:support-heartbeat')
+            ->name('admin.support.heartbeat');
     });
 });
 

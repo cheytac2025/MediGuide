@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail as MustVerifyEmailContract;
@@ -89,6 +90,22 @@ class User extends Authenticatable implements MustVerifyEmailContract, PasskeyUs
     public function hospitalStaff(): HasOne
     {
         return $this->hasOne(HospitalStaff::class);
+    }
+
+    /**
+     * @return HasOne<AdministratorSupportAvailability, $this>
+     */
+    public function supportAvailability(): HasOne
+    {
+        return $this->hasOne(AdministratorSupportAvailability::class);
+    }
+
+    /**
+     * @return HasMany<SupportConversation, $this>
+     */
+    public function supportConversations(): HasMany
+    {
+        return $this->hasMany(SupportConversation::class, 'patient_user_id');
     }
 
     public function hasRole(RoleName $role): bool

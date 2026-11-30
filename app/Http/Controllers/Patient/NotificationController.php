@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\SupportConversation;
 use App\Models\User;
 use App\Support\PatientHeader;
 use App\Support\PatientNotifications;
@@ -78,6 +79,23 @@ class NotificationController extends Controller
         $user = $request->user();
         $record = $this->ownedNotification($request, $notification);
         $record->markAsRead();
+
+        $supportConversationId = filter_var($record->data['support_conversation_id'] ?? null, FILTER_VALIDATE_INT);
+
+        if ($supportConversationId !== false && $supportConversationId > 0) {
+            $conversation = SupportConversation::query()
+                ->whereKey($supportConversationId)
+                ->where('patient_user_id', $user->id)
+                ->first();
+
+            if (! $conversation instanceof SupportConversation) {
+                return redirect()
+                    ->route('patient.notifications')
+                    ->with('notification_error', 'That support conversation is no longer available.');
+            }
+
+            return redirect()->route('patient.support.show', $conversation);
+        }
 
         $appointmentId = filter_var($record->data['appointment_id'] ?? null, FILTER_VALIDATE_INT);
 

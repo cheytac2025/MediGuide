@@ -11,7 +11,7 @@
         ['key' => 'appointments', 'label' => 'My Appointments', 'icon' => 'clipboard', 'route' => 'patient.appointments'],
         ['key' => 'notifications', 'label' => 'Notifications', 'icon' => 'bell', 'route' => 'patient.notifications'],
         ['key' => 'profile', 'label' => 'Profile', 'icon' => 'user', 'route' => 'patient.profile'],
-        ['key' => 'help', 'label' => 'Help & Support', 'icon' => 'help', 'href' => '#'],
+        ['key' => 'help', 'label' => 'Help & Support', 'icon' => 'help', 'route' => 'patient.support.index'],
     ];
 @endphp
 

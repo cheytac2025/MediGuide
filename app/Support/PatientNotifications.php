@@ -95,6 +95,7 @@ final class PatientNotifications
             'appointment_cancelled' => 'close',
             'appointment_submitted' => 'clipboard',
             'patient_instructions_published', 'patient_instructions_revised' => 'clipboard',
+            'support_admin_replied', 'support_conversation_resolved' => 'help',
             default => 'bell',
         };
     }
