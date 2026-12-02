@@ -36,7 +36,21 @@ class SupportConversationService
         $subject = $this->normalizeSubject($subject) ?? Str::limit($body, 80, '…');
         $clientMessageId = $this->normalizeClientMessageId($clientMessageId);
 
-        [$conversation, $message] = DB::transaction(function () use ($patient, $body, $subject, $clientMessageId): array {
+        $result = DB::transaction(function () use ($patient, $body, $subject, $clientMessageId): array {
+            User::query()->whereKey($patient->id)->lockForUpdate()->first();
+
+            if ($clientMessageId !== null) {
+                $existing = $this->existingClientMessage($patient, $clientMessageId, SupportMessageSenderType::Patient);
+
+                if ($existing instanceof SupportMessage) {
+                    return [
+                        'created' => false,
+                        'conversation' => $existing->conversation,
+                        'message' => $existing,
+                    ];
+                }
+            }
+
             $conversation = SupportConversation::query()->create([
                 'patient_user_id' => $patient->id,
                 'status' => SupportConversationStatus::Pending,
@@ -61,8 +75,23 @@ class SupportConversationService
                 $patient,
             );
 
-            return [$conversation, $message];
+            return [
+                'created' => true,
+                'conversation' => $conversation,
+                'message' => $message,
+            ];
         });
+
+        $conversation = $result['conversation'];
+        $message = $result['message'];
+
+        if ($result['created'] !== true) {
+            return [
+                'conversation' => $conversation,
+                'message' => $message,
+                'ai_message' => null,
+            ];
+        }
 
         $aiMessage = $this->routeAfterPatientMessage($conversation, $patient, $body, notifyAdmins: true);
 
@@ -111,6 +140,10 @@ class SupportConversationService
                 $clientMessageId,
             );
 
+            if (! $message->wasRecentlyCreated) {
+                return $message;
+            }
+
             $conversation->last_message_at = now();
             $conversation->save();
 
@@ -124,6 +157,14 @@ class SupportConversationService
 
             return $message;
         });
+
+        if (! $message->wasRecentlyCreated) {
+            return [
+                'message' => $message,
+                'ai_message' => null,
+                'conversation' => $conversation->fresh(['messages', 'assignedAdmin']) ?? $conversation,
+            ];
+        }
 
         $conversation = $conversation->fresh() ?? $conversation;
         $aiMessage = null;
@@ -302,12 +343,21 @@ class SupportConversationService
         });
     }
 
-    public function adminReply(SupportConversation $conversation, User $admin, string $body): SupportMessage
+    public function adminReply(SupportConversation $conversation, User $admin, string $body, ?string $clientMessageId = null): SupportMessage
     {
         $body = $this->normalizeBody($body);
+        $clientMessageId = $this->normalizeClientMessageId($clientMessageId);
 
-        return DB::transaction(function () use ($conversation, $admin, $body): SupportMessage {
+        return DB::transaction(function () use ($conversation, $admin, $body, $clientMessageId): SupportMessage {
             $conversation = SupportConversation::query()->whereKey($conversation->id)->lockForUpdate()->firstOrFail();
+
+            if ($clientMessageId !== null) {
+                $existing = $this->existingClientMessage($admin, $clientMessageId, SupportMessageSenderType::Admin, $conversation->id);
+
+                if ($existing instanceof SupportMessage) {
+                    return $existing;
+                }
+            }
 
             if (! $conversation->status->isOpen()) {
                 throw ValidationException::withMessages([
@@ -357,7 +407,12 @@ class SupportConversationService
                 SupportMessageSenderType::Admin,
                 $admin->id,
                 $body,
+                $clientMessageId,
             );
+
+            if (! $message->wasRecentlyCreated) {
+                return $message;
+            }
 
             $conversation->last_message_at = now();
             $conversation->status = SupportConversationStatus::HumanActive;
@@ -731,6 +786,20 @@ class SupportConversationService
         $max = max(1, (int) config('support_chat.max_subject_length', 120));
 
         return Str::limit($subject, $max, '');
+    }
+
+    private function existingClientMessage(
+        User $sender,
+        string $clientMessageId,
+        SupportMessageSenderType $senderType,
+        ?int $conversationId = null,
+    ): ?SupportMessage {
+        return SupportMessage::query()
+            ->where('client_message_id', $clientMessageId)
+            ->where('sender_user_id', $sender->id)
+            ->where('sender_type', $senderType->value)
+            ->when($conversationId !== null, fn ($query) => $query->where('support_conversation_id', $conversationId))
+            ->first();
     }
 
     private function normalizeClientMessageId(?string $clientMessageId): ?string

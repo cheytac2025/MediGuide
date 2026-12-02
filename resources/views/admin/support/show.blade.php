@@ -75,8 +75,9 @@
             </div>
 
             @if ($conversation->status->isOpen())
-                <form method="post" action="{{ route('admin.support.reply', $conversation) }}" class="mg-composer mg-front-desk-composer">
+                <form method="post" action="{{ route('admin.support.reply', $conversation) }}" class="mg-composer mg-front-desk-composer" onsubmit="if (this.dataset.pending === '1') return false; this.dataset.pending = '1';">
                     @csrf
+                    <input type="hidden" name="client_message_id" value="{{ old('client_message_id', (string) \Illuminate\Support\Str::uuid()) }}">
                     <label class="visually-hidden" for="adminSupportReply">Reply to patient</label>
                     <textarea
                         id="adminSupportReply"

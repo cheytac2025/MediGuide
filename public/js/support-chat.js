@@ -19,8 +19,10 @@
     const input = root.querySelector('[data-mg-support-input]');
     const count = root.querySelector('[data-mg-support-count]');
     const statusNode = root.querySelector('[data-mg-support-status]');
+    const sendButton = form ? form.querySelector('[type="submit"]') : null;
     let lastMessageId = Number(config.lastMessageId || 0);
     let sending = false;
+    let pendingClientId = null;
 
     const escapeHtml = (value) =>
         String(value)
@@ -127,7 +129,14 @@
             }
 
             sending = true;
-            const clientMessageId = crypto.randomUUID ? crypto.randomUUID() : `local-${Date.now()}`;
+
+            if (sendButton) {
+                sendButton.disabled = true;
+            }
+
+            if (!pendingClientId) {
+                pendingClientId = crypto.randomUUID ? crypto.randomUUID() : `local-${Date.now()}`;
+            }
 
             try {
                 const response = await fetch(config.sendUrl, {
@@ -141,7 +150,7 @@
                     credentials: 'same-origin',
                     body: JSON.stringify({
                         message: body,
-                        client_message_id: clientMessageId,
+                        client_message_id: pendingClientId,
                     }),
                 });
 
@@ -153,6 +162,7 @@
                 }
 
                 input.value = '';
+                pendingClientId = null;
                 refreshCount();
 
                 if (payload.message) {
@@ -170,6 +180,10 @@
                 window.alert('Unable to send message right now.');
             } finally {
                 sending = false;
+
+                if (sendButton) {
+                    sendButton.disabled = false;
+                }
             }
         });
     }

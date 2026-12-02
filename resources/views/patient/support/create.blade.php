@@ -16,8 +16,9 @@
     </section>
 
     <section class="mg-panel">
-        <form method="post" action="{{ route('patient.support.store') }}" class="mg-support-form">
+        <form method="post" action="{{ route('patient.support.store') }}" class="mg-support-form" onsubmit="if (this.dataset.pending === '1') return false; this.dataset.pending = '1';">
             @csrf
+            <input type="hidden" name="client_message_id" value="{{ old('client_message_id', (string) \Illuminate\Support\Str::uuid()) }}">
 
             <div class="mb-3">
                 <label class="form-label" for="supportSubject">Subject (optional)</label>

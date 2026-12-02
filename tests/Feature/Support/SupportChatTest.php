@@ -322,6 +322,118 @@ class SupportChatTest extends TestCase
         $after = SupportMessage::query()->where('sender_type', SupportMessageSenderType::Patient->value)->count();
 
         $this->assertSame($before + 1, $after);
+        Http::assertSentCount(2);
+    }
+
+    public function test_repeated_start_client_message_id_opens_one_conversation(): void
+    {
+        $this->fakeSupportClaude([
+            'reply' => 'AI reply',
+            'intent' => 'faq',
+            'escalate' => false,
+            'escalate_reason' => null,
+            'redirect_to_front_desk' => false,
+        ]);
+
+        $patient = $this->patient();
+        $service = app(SupportConversationService::class);
+        $clientMessageId = '66666666-6666-6666-6666-666666666666';
+
+        $first = $service->start($patient, 'How do I book an appointment?', null, $clientMessageId);
+        $second = $service->start($patient, 'How do I book an appointment?', null, $clientMessageId);
+
+        $this->assertSame($first['conversation']->id, $second['conversation']->id);
+        $this->assertSame(1, SupportConversation::query()->count());
+        $this->assertNull($second['ai_message']);
+        Http::assertSentCount(1);
+    }
+
+    public function test_repeated_admin_client_message_id_sends_one_reply_and_one_notification(): void
+    {
+        Notification::fake();
+        $this->fakeSupportClaude([
+            'reply' => 'Temporary AI reply.',
+            'intent' => 'faq',
+            'escalate' => false,
+            'escalate_reason' => null,
+            'redirect_to_front_desk' => false,
+        ]);
+
+        $patient = $this->patient();
+        $admin = $this->admin();
+
+        $this->actingAs($patient)
+            ->post(route('patient.support.store'), [
+                'message' => 'How do I book an appointment?',
+            ])
+            ->assertRedirect();
+
+        $conversation = SupportConversation::query()->firstOrFail();
+        $clientMessageId = '33333333-3333-3333-3333-333333333333';
+
+        $this->actingAs($admin)
+            ->post(route('admin.support.reply', $conversation), [
+                'message' => 'Open My Appointments and choose the booking.',
+                'client_message_id' => $clientMessageId,
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($admin)
+            ->post(route('admin.support.reply', $conversation), [
+                'message' => 'Open My Appointments and choose the booking.',
+                'client_message_id' => $clientMessageId,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame(
+            1,
+            SupportMessage::query()
+                ->where('support_conversation_id', $conversation->id)
+                ->where('sender_type', SupportMessageSenderType::Admin->value)
+                ->count()
+        );
+        Notification::assertSentToTimes($patient, SupportAdminRepliedNotification::class, 1);
+    }
+
+    public function test_identical_admin_text_with_new_client_ids_is_kept(): void
+    {
+        Notification::fake();
+        $this->fakeSupportClaude([
+            'reply' => 'Temporary AI reply.',
+            'intent' => 'faq',
+            'escalate' => false,
+            'escalate_reason' => null,
+            'redirect_to_front_desk' => false,
+        ]);
+
+        $patient = $this->patient();
+        $admin = $this->admin();
+
+        $this->actingAs($patient)
+            ->post(route('patient.support.store'), [
+                'message' => 'How do I book an appointment?',
+            ])
+            ->assertRedirect();
+
+        $conversation = SupportConversation::query()->firstOrFail();
+
+        foreach (['44444444-4444-4444-4444-444444444444', '55555555-5555-5555-5555-555555555555'] as $clientMessageId) {
+            $this->actingAs($admin)
+                ->post(route('admin.support.reply', $conversation), [
+                    'message' => 'Please check My Appointments.',
+                    'client_message_id' => $clientMessageId,
+                ])
+                ->assertRedirect();
+        }
+
+        $this->assertSame(
+            2,
+            SupportMessage::query()
+                ->where('support_conversation_id', $conversation->id)
+                ->where('sender_type', SupportMessageSenderType::Admin->value)
+                ->count()
+        );
+        Notification::assertSentToTimes($patient, SupportAdminRepliedNotification::class, 2);
     }
 
     public function test_urgent_medical_message_escalates_without_diagnosis(): void

@@ -104,9 +104,15 @@ class SupportInboxController extends Controller
 
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:'.(int) config('support_chat.max_message_length', 2000)],
+            'client_message_id' => ['nullable', 'string', 'max:64'],
         ]);
 
-        $message = $this->conversations->adminReply($conversation, $user, $validated['message']);
+        $message = $this->conversations->adminReply(
+            $conversation,
+            $user,
+            $validated['message'],
+            $validated['client_message_id'] ?? null,
+        );
 
         if ($request->expectsJson()) {
             return response()->json([
