@@ -16,7 +16,6 @@
         <link rel="stylesheet" href="{{ asset('css/mediguide.css') }}">
     </head>
     <body class="mg-body">
-        <x-demo-banner />
         <div class="mg-app">
             <x-patient.sidebar :patient="$patient" :active="$active ?? 'home'" />
 

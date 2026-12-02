@@ -388,6 +388,22 @@ class CapstoneBookingOnPublicSiteTest extends TestCase
         $this->assertTrue(DemoBookingEnvironment::shouldShowBanner(null));
         $this->assertFalse(DemoBookingEnvironment::shouldShowBanner($outsider));
         $this->assertTrue(DemoBookingEnvironment::shouldShowBanner($synthetic));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('CAPSTONE DEMONSTRATION', false)
+            ->assertDontSee('mg-demo-banner', false);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('CAPSTONE DEMONSTRATION', false)
+            ->assertDontSee('mg-demo-banner', false);
+
+        $this->actingAs($synthetic)
+            ->get(route('patient.dashboard'))
+            ->assertOk()
+            ->assertDontSee('CAPSTONE DEMONSTRATION', false)
+            ->assertDontSee('mg-demo-banner', false);
     }
 
     private function makePatient(
