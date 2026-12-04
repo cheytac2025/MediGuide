@@ -33,8 +33,15 @@ class AuditVerifyCommand extends Command
             ['Checkpoint protection', $result['checkpoint_protection']],
             ['Checkpoint sequence', $result['checkpoint_sequence'] ?? 'none'],
             ['Events after checkpoint', $result['uncovered_events'] ?? 'none'],
+            ['Anchor protection', $result['anchor_protection'] ?? 'none'],
+            ['Anchor sequence', $result['anchor_sequence'] ?? 'none'],
+            ['Events after anchor', $result['events_after_anchor'] ?? 'none'],
             ['Verification result', $result['passed'] ? 'valid' : 'invalid'],
         ]);
+
+        if (($result['anchor_protection'] ?? null) === 'inactive') {
+            $this->line('Independent anchor protection is inactive.');
+        }
 
         if ($result['checkpoint_protection'] === 'inactive') {
             $this->line('Checkpoint protection is inactive.');

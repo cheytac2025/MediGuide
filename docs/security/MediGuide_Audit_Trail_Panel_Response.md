@@ -1,0 +1,17 @@
+# Panel response — audit trail immutability
+
+**Question.** How will the audit trail actually remain immutable? Can a database administrator still edit or delete entries?
+
+**Answer.** The audit trail is not absolutely immutable. A privileged database administrator can still edit or delete rows. What the implementation provides is append-only behavior inside the application, plus cryptographic detection of many unauthorized changes.
+
+Application code inserts audit events and does not update or delete them. The Eloquent model and its query builder throw if application code tries to save, update, delete, or insert history. Direct SQL, including SQL issued by a database administrator, is outside that restriction. The table comments and `config/audit.php` state this explicitly. Isolated tests confirmed it: SQL `UPDATE` and `DELETE` against `mediguide_audit_attack` succeeded at the database, and the verifier then failed.
+
+Each event carries an HMAC-SHA-256 tag over a fixed canonical payload: chain version, key version, sequence, previous tag, actor, role, action, target, time, outcome, correlation identifier, and an allowlisted context. Sequence 1 is linked to a genesis tag. Later events are linked to the previous event’s tag. `mediguide:audit-verify` recomputes those tags with `hash_equals`. On 4 December 2026 that check detected a changed action (AT-02), a changed actor (AT-03 and AT-12), a changed timestamp (AT-04), a deleted middle event (AT-05), an inserted event that was not produced by the audit service (AT-06), a changed stored tag (AT-07), deletion of an event covered by the checkpoint (AT-08), and a one-character change to the checkpoint signature (AT-10). An attacker who had only the database, and not the 32-byte audit key, could not rebuild a chain the verifier accepted (AT-13).
+
+A database administrator who also rewinds the chain head can delete events that sit after the last checkpoint without the verifier noticing. That happened in AT-09: sequences 4 and 5 were deleted, `audit_chain_state` was set back to sequence 3, and verification returned valid with checkpoint protection verified. The same deletion without rewinding the head was detected (AT-09B, category `state`). Production, checked read-only and not modified, is valid at 169 of 169 events, head 169, checkpoint 111, with 58 events after the checkpoint. Those 58 events are in the same uncovered position.
+
+An attacker who also possesses the audit key and can replace the checkpoint file can construct a replacement history the verifier accepts. AT-13B showed that with the isolated test key. That is a residual risk of key and server compromise, not a property of the database chain by itself.
+
+Ordinary patient, hospital-staff, doctor, and IT Administrator application accounts have no audit edit screen. The tested paths returned HTTP 404, and no audit route is registered. An IT Administrator application account is not a MySQL administrator. The production application database user’s exact `GRANT` list was not re-queried in this run, so this response does not claim that account lacks `UPDATE` or `DELETE`. Any MySQL account that does have those privileges can change rows; verification is what makes the change evident. A server administrator who can read the application key and the checkpoint file can go further and produce a history that still verifies.
+
+Audit attribution records the account the application associated with an action. It does not, by itself, prove who was at the keyboard.

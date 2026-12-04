@@ -16,6 +16,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
+use RuntimeException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -191,7 +192,84 @@ class AuditTrailService
                 throw new AuditTrailException;
             }
 
+            DB::afterCommit(function () use ($row): void {
+                try {
+                    $this->persistAnchor($row);
+                } catch (Throwable) {
+                    Log::warning('Audit anchor was not written.', [
+                        'sequence' => (int) $row->sequence,
+                    ]);
+                }
+            });
+
             return $row;
+        });
+    }
+
+    /**
+     * Append an independent anchor for the current chain head.
+     *
+     * A newer anchor is left in place. This method does not move the anchor backward.
+     */
+    public function anchorCurrentHead(): string
+    {
+        $state = DB::table(self::STATE)->where('id', 1)->first();
+        $sequence = (int) ($state->last_sequence ?? 0);
+
+        if ($sequence < 1) {
+            throw new RuntimeException('There is no audit event to anchor.');
+        }
+
+        $row = DB::table(self::EVENTS)->where('sequence', $sequence)->first();
+
+        if ($row === null) {
+            throw new RuntimeException('The audit head event is missing.');
+        }
+
+        return $this->persistAnchor($row);
+    }
+
+    private function persistAnchor(object $row): string
+    {
+        $store = app(AuditAnchorStore::class);
+
+        if ($store instanceof InactiveAuditAnchorStore) {
+            return 'inactive';
+        }
+
+        return $store->exclusive(function (AuditAnchorStore $store) use ($row): string {
+            $status = $store->status();
+            $sequence = (int) $row->sequence;
+
+            if ($status->state === 'ready' && $status->latest !== null && $status->latest['sequence'] > $sequence) {
+                return 'ahead';
+            }
+
+            if ($status->state === 'ready' && $status->latest !== null
+                && $status->latest['sequence'] === $sequence
+                && hash_equals($status->latest['tag'], (string) $row->tag)) {
+                return 'current';
+            }
+
+            if ($status->state !== 'ready' && $status->state !== 'missing') {
+                throw new RuntimeException('The audit anchor could not be written.');
+            }
+
+            $keyVersion = (int) $row->key_version;
+            $previous = $status->latest === null
+                ? $this->genesisTag($keyVersion)
+                : $status->latest['anchor_tag'];
+            $body = [
+                'sequence' => $sequence,
+                'tag' => (string) $row->tag,
+                'key_version' => $keyVersion,
+                'occurred_at' => (string) $row->occurred_at,
+                'previous_anchor_tag' => $previous,
+            ];
+            $body['anchor_tag'] = hash_hmac('sha256', CanonicalAuditEvent::anchor($body), $this->keyForVersion($keyVersion));
+            $store->put($body);
+
+            return 'written';
         });
     }
 

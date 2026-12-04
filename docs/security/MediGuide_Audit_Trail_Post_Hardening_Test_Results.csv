@@ -1,0 +1,27 @@
+test_id,group,attack_scenario,stride_category,expected_result,actual_result,status,evidence_reference
+AT-01,retest,Baseline verification,R-02,Valid chain and anchor,verify passed 5/5 checkpoint verified anchor verified,Pass,EV-P01 EV-P02
+AT-02,retest,Action modification,R-02,Modification detected,mismatch at sequence 2,Pass,EV-P01 EV-P02
+AT-03,retest,Actor modification,R-01; R-02,Attribution change detected,mismatch at sequence 3,Pass,EV-P01 EV-P02
+AT-04,retest,Timestamp modification,R-02,Modification detected,mismatch at sequence 2,Pass,EV-P01 EV-P02
+AT-05,retest,Middle-event deletion,R-02,Gap detected,gap at sequence 3,Pass,EV-P01 EV-P02
+AT-06,retest,Forged insert,R-02,Forged row detected,mismatch at sequence 6,Pass,EV-P01 EV-P02
+AT-07,retest,Stored tag modification,R-02,Hash check fails,mismatch at sequence 4,Pass,EV-P01 EV-P02
+AT-08,retest,Checkpoint-covered deletion,R-02,Deletion detected,gap at sequence 2,Pass,EV-P01 EV-P02
+AT-09,retest,Tail deletion plus chain-state rewind,R-02,Record whether the anchor detects the original attack,anchor failed; message The independent anchor is ahead of the audit chain; checkpoint still verified; valid 3/3,Pass,EV-P01 EV-P02
+AT-10,retest,Checkpoint manipulation,R-02,Checkpoint signature fails,checkpoint failed; The checkpoint signature is invalid,Pass,EV-P01 EV-P02
+AT-11,retest,Application-level modification,E-03,Denied,model exceptions; HTTP 404; no audit route; chain remained valid,Pass,EV-P01 EV-P02
+AT-12,retest,Historical attribution change,R-01; R-02,Change detected,mismatch at sequence 1,Pass,EV-P01 EV-P02
+AT-13,retest,Rebuild without the signing key,R-02,Rejected,mismatch at sequence 2,Pass,EV-P01 EV-P02
+AT-14,retest,Restore fixture,R-02,Original chain valid,5/5 anchor verified,Pass,EV-P01 EV-P02
+AT-15,additional,Restricted account update and rewind,E-03; R-02,Update denied,update SQLSTATE 42000; rewind SQLSTATE 45000; insert allowed; root updated the row after dropping the trigger,Pass,EV-P01 EV-P02
+AT-16,additional,Restricted account delete,E-03; R-02,Delete denied,delete SQLSTATE 42000,Pass,EV-P01 EV-P02
+AT-17,additional,Anchor signature change,R-02,Anchor check fails,anchor failed; The independent anchor signature is invalid,Pass,EV-P01 EV-P02
+AT-18,additional,Anchor write failure,R-02,Event kept and verification fails,event count 6; category anchor; chain ahead of anchor,Pass,EV-P01 EV-P02
+AT-19,additional,Interrupted anchor and recovery,R-02,Fail closed then forward extension; events kept,before fail; extension written; after pass; events 5,Pass,EV-P01 EV-P02
+AT-20,additional,Concurrent event creation,R-02,Both events commit and verify,workers wrote sequences 6 and 7; 7 events; anchor verified,Pass,EV-P01 EV-P02
+AT-21,additional,Missing anchor file,R-02,Missing anchor is not valid,anchor missing; checkpoint still verified,Pass,EV-P01 EV-P02
+AT-22,additional,Test key and anchor both rewritten,R-02,Document the residual; do not treat acceptance as a control success,rewrite accepted; anchor verified at sequence 5,Limitation,EV-P01 EV-P02
+AT-23,additional,Verification command alert,R-02,Non-zero exit and no key in output,exit 1; Category mismatch; key_present false,Pass,EV-P01 EV-P02
+AT-09B,supplemental,Tail delete without rewind,R-02,Not part of the 14-case rate,state at sequence 5,Observation,EV-P01 EV-P02
+AT-13B,supplemental,Key and checkpoint rewrite without the anchor,R-02,Record the result,rejected; anchor does not match the event,Observation,EV-P01 EV-P02
+AT-21B,supplemental,Outdated anchor prefix,R-02,Not part of the 14-case rate,chain is ahead of the independent anchor,Observation,EV-P01 EV-P02

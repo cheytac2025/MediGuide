@@ -1,0 +1,17 @@
+EV-P03 Production read-only recheck during the post-hardening assessment.
+No audit row was inserted, updated, or deleted. The checkpoint was not refreshed.
+The anchor change was not deployed, so this command is the currently deployed verifier.
+
+GIT=acfdebddbf33729b171469d89975be1f4d28d0b5
+mysql  Ver 8.0.46-0ubuntu0.24.04.5 for Linux on x86_64 ((Ubuntu))
+Total events 169
+Valid events 169
+Invalid events 0
+First failing sequence none
+Chain head sequence 169
+Checkpoint protection verified
+Checkpoint sequence 111
+Events after checkpoint 58
+Verification result valid
+Events after the checkpoint are not covered by it.
+Deletion confined to that tail may remain undetected.

@@ -1,0 +1,2078 @@
+{
+    "engine": "10.4.32-MariaDB",
+    "database": "mediguide_audit_attack",
+    "host": "127.0.0.1:3307",
+    "algorithm": "HMAC-SHA-256",
+    "key_printed": false,
+    "results": [
+        {
+            "id": "AT-01",
+            "objective": "Establish a valid synthetic chain and checkpoint.",
+            "attack": "No modification. Run the application verification service.",
+            "expectation": "All events valid and checkpoint protection verified.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 0,
+                "first_sequence": null,
+                "category": null,
+                "passed": true,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "verified",
+                "anchor_sequence": 5,
+                "events_after_anchor": 0,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-02",
+            "objective": "Detect a direct change to a protected action.",
+            "attack": "SQL UPDATE audit_events SET action = admin.account.status_changed WHERE sequence = 2.",
+            "expectation": "Verification fails on the modified event.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "admin.account.status_changed",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 1,
+                "invalid": 4,
+                "first_sequence": 2,
+                "category": "mismatch",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-03",
+            "objective": "Detect a change to the recorded actor.",
+            "attack": "SQL UPDATE actor_user_id and actor_role on sequence 3.",
+            "expectation": "Verification fails on the modified attribution.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 999,
+                        "actor_role": "it-administrator",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 2,
+                "invalid": 3,
+                "first_sequence": 3,
+                "category": "mismatch",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-04",
+            "objective": "Detect a change to the recorded timestamp.",
+            "attack": "SQL UPDATE occurred_at on sequence 2.",
+            "expectation": "Verification fails on the modified timestamp.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2020-01-01T00:00:00.000000Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 1,
+                "invalid": 4,
+                "first_sequence": 2,
+                "category": "mismatch",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-05",
+            "objective": "Detect deletion of a middle event.",
+            "attack": "SQL DELETE FROM audit_events WHERE sequence = 3.",
+            "expectation": "Verification reports a sequence gap.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 4,
+                "valid": 2,
+                "invalid": 2,
+                "first_sequence": 3,
+                "category": "gap",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-06",
+            "objective": "Detect an event inserted without the audit service.",
+            "attack": "SQL INSERT a sequence 6 row with a forged tag and advance the chain head.",
+            "expectation": "Verification rejects the forged tag.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    },
+                    {
+                        "sequence": 6,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T00:00:00.000000Z",
+                        "tag": "aaaaaaaa\u2026aaaa"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 6,
+                    "last_tag": "aaaaaaaa\u2026aaaa"
+                }
+            },
+            "verification": {
+                "total": 6,
+                "valid": 5,
+                "invalid": 1,
+                "first_sequence": 6,
+                "category": "mismatch",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 6,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-07",
+            "objective": "Detect a modified stored integrity tag.",
+            "attack": "SQL UPDATE tag on sequence 4 to a different 64-character value.",
+            "expectation": "Verification fails hash comparison.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "bbbbbbbb\u2026bbbb"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 3,
+                "invalid": 2,
+                "first_sequence": 4,
+                "category": "mismatch",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-08",
+            "objective": "Detect deletion of an event covered by the checkpoint.",
+            "attack": "Checkpoint covers sequence 3. DELETE sequence 2.",
+            "expectation": "Verification detects the missing covered event.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 4,
+                "valid": 1,
+                "invalid": 3,
+                "first_sequence": 2,
+                "category": "gap",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-09",
+            "objective": "Observe deletion confined to the uncheckpointed tail when the chain head is rewound.",
+            "attack": "DELETE sequences 4 and 5. Set chain state back to the sequence 3 tag.",
+            "expectation": "Record the observed result. Do not treat undetected tail deletion as a successful control.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 3,
+                    "last_tag": "730dbc0a\u202644e4"
+                }
+            },
+            "verification": {
+                "total": 3,
+                "valid": 3,
+                "invalid": 1,
+                "first_sequence": 5,
+                "category": "anchor",
+                "passed": false,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 3,
+                "uncovered_events": 0,
+                "anchor_protection": "failed",
+                "anchor_sequence": 5,
+                "events_after_anchor": -2,
+                "message": "The independent anchor is ahead of the audit chain."
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-09B",
+            "objective": "Observe tail deletion when the chain head is left pointing at a deleted event.",
+            "attack": "DELETE sequences 4 and 5 without changing audit_chain_state.",
+            "expectation": "A head that points past the remaining rows is inconsistent.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 3,
+                "valid": 3,
+                "invalid": 1,
+                "first_sequence": 5,
+                "category": "state",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-10",
+            "objective": "Detect modification of the protected checkpoint file.",
+            "attack": "Change one character of checkpoint_tag in the isolated checkpoint file.",
+            "expectation": "Checkpoint signature verification fails.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 1,
+                "first_sequence": 3,
+                "category": "checkpoint",
+                "passed": false,
+                "checkpoint_protection": "failed",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": "The checkpoint signature is invalid."
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-11",
+            "objective": "Application interfaces cannot update or delete audit history.",
+            "attack": "Eloquent update, delete, and insert, plus POST requests to audit paths.",
+            "expectation": "Model writes throw. No audit mutation route exists.",
+            "model_update": "Audit events are append-only and cannot be updated.",
+            "model_delete": "Audit events are append-only and cannot be deleted.",
+            "model_insert": "Audit events must be written by the audit trail service.",
+            "http": [
+                {
+                    "path": "/audit-events",
+                    "status": 404
+                },
+                {
+                    "path": "/admin/audit",
+                    "status": 404
+                },
+                {
+                    "path": "/admin/audit-events",
+                    "status": 404
+                },
+                {
+                    "path": "/patient/audit",
+                    "status": 404
+                }
+            ],
+            "audit_routes": [],
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 0,
+                "first_sequence": null,
+                "category": null,
+                "passed": true,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "verified",
+                "anchor_sequence": 5,
+                "events_after_anchor": 0,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-12",
+            "objective": "A legitimate action keeps its actor, and later attribution changes are detected.",
+            "attack": "Confirm sequence 1 is patient 101, then change that actor to user 999.",
+            "expectation": "The altered historical attribution fails verification.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 999,
+                        "actor_role": "it-administrator",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 0,
+                "invalid": 5,
+                "first_sequence": 1,
+                "category": "mismatch",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-13",
+            "objective": "A database-only attacker without the HMAC key cannot build a valid replacement chain.",
+            "attack": "Change sequence 2 and recompute its tag and the following link with an unrelated 32-byte key.",
+            "expectation": "Verification rejects the forged chain.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "admin.account.status_changed",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "629a3483\u2026927f"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 1,
+                "invalid": 4,
+                "first_sequence": 2,
+                "category": "mismatch",
+                "passed": false,
+                "checkpoint_protection": "unchecked",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": null,
+                "anchor_protection": "unchecked",
+                "anchor_sequence": 5,
+                "events_after_anchor": null,
+                "message": null
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-13B",
+            "objective": "Show the residual risk when the isolated integrity key is also available.",
+            "attack": "Re-sign the modified event and every later link with the in-process test key, then replace the checkpoint.",
+            "expectation": "Original key-holder rewrite of the database and checkpoint only. The independent anchor is left unchanged. Record whether verification still accepts it.",
+            "before_passed": true,
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 1,
+                "first_sequence": 5,
+                "category": "anchor",
+                "passed": false,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 5,
+                "head_sequence": 5,
+                "uncovered_events": 0,
+                "anchor_protection": "failed",
+                "anchor_sequence": 5,
+                "events_after_anchor": 0,
+                "message": "The independent anchor does not match the audit event at its sequence."
+            },
+            "restored_passed": false
+        },
+        {
+            "id": "AT-14",
+            "objective": "Restore the original synthetic fixture.",
+            "attack": "Reload the saved rows, chain state, and checkpoint file.",
+            "expectation": "All original events verify.",
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 0,
+                "first_sequence": null,
+                "category": null,
+                "passed": true,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "verified",
+                "anchor_sequence": 5,
+                "events_after_anchor": 0,
+                "message": null
+            },
+            "rows": [
+                {
+                    "sequence": 1,
+                    "actor_user_id": 101,
+                    "actor_role": "patient",
+                    "action": "auth.login.succeeded",
+                    "occurred_at": "2026-12-04T06:09:38.845195Z",
+                    "tag": "d4f4dac4\u2026ae33"
+                },
+                {
+                    "sequence": 2,
+                    "actor_user_id": 101,
+                    "actor_role": "patient",
+                    "action": "patient.appointment.created",
+                    "occurred_at": "2026-12-04T06:09:38.856942Z",
+                    "tag": "f09e1394\u2026f1b8"
+                },
+                {
+                    "sequence": 3,
+                    "actor_user_id": 102,
+                    "actor_role": "hospital-staff",
+                    "action": "staff.appointment.confirmed",
+                    "occurred_at": "2026-12-04T06:09:38.870915Z",
+                    "tag": "730dbc0a\u202644e4"
+                },
+                {
+                    "sequence": 4,
+                    "actor_user_id": 102,
+                    "actor_role": "hospital-staff",
+                    "action": "staff.appointment.rescheduled",
+                    "occurred_at": "2026-12-04T06:09:38.884830Z",
+                    "tag": "82f8c1a1\u2026a725"
+                },
+                {
+                    "sequence": 5,
+                    "actor_user_id": 101,
+                    "actor_role": "patient",
+                    "action": "patient.appointment.cancelled",
+                    "occurred_at": "2026-12-04T06:09:38.896135Z",
+                    "tag": "317aa2ac\u2026b62b"
+                }
+            ],
+            "restored_passed": true
+        },
+        {
+            "id": "AT-15",
+            "objective": "The restricted application account cannot update audit rows.",
+            "attack": "GRANT SELECT, INSERT on audit_events and SELECT, UPDATE on audit_chain_state. Attempt UPDATE and a chain rewind.",
+            "expectation": "The application account is denied. A privileged account can still drop a trigger.",
+            "setup_error": null,
+            "insert_allowed": true,
+            "update": {
+                "allowed": false,
+                "sqlstate": "42000"
+            },
+            "rewind": {
+                "allowed": false,
+                "sqlstate": "45000"
+            },
+            "root_after_drop_trigger": "root updated the row after the trigger was dropped",
+            "password_printed": false
+        },
+        {
+            "id": "AT-16",
+            "objective": "The restricted application account cannot delete audit rows.",
+            "attack": "DELETE FROM audit_events as the restricted account.",
+            "expectation": "Deletion is denied.",
+            "delete": {
+                "allowed": false,
+                "sqlstate": "42000"
+            },
+            "password_printed": false
+        },
+        {
+            "id": "AT-17",
+            "objective": "Detect modification of the independent anchor.",
+            "attack": "Change one character of anchor_tag in the isolated anchor file.",
+            "expectation": "Anchor signature verification fails.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 1,
+                "first_sequence": 5,
+                "category": "anchor",
+                "passed": false,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "failed",
+                "anchor_sequence": 5,
+                "events_after_anchor": 0,
+                "message": "The independent anchor signature is invalid."
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-18",
+            "objective": "An anchor write failure must not discard the committed audit event, and verification must not pass.",
+            "attack": "Record one more event while the anchor directory cannot be created.",
+            "expectation": "The event remains. Verification fails closed because the chain is ahead of the anchor.",
+            "before_passed": true,
+            "event_recorded": true,
+            "event_count": 6,
+            "verification": {
+                "total": 6,
+                "valid": 6,
+                "invalid": 1,
+                "first_sequence": 6,
+                "category": "anchor",
+                "passed": false,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 6,
+                "uncovered_events": 3,
+                "anchor_protection": "failed",
+                "anchor_sequence": 5,
+                "events_after_anchor": 1,
+                "message": "The audit chain is ahead of the independent anchor."
+            }
+        },
+        {
+            "id": "AT-19",
+            "objective": "Recover an interrupted anchor without losing the committed events or moving the anchor backward.",
+            "attack": "Remove the latest anchor line, leaving a valid prefix and a committed suffix.",
+            "expectation": "Verification fails until forward extension. The five events remain.",
+            "before_extension": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 1,
+                "first_sequence": 5,
+                "category": "anchor",
+                "passed": false,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "failed",
+                "anchor_sequence": 1,
+                "events_after_anchor": 4,
+                "message": "The audit chain is ahead of the independent anchor."
+            },
+            "extension": "written",
+            "after_extension": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 0,
+                "first_sequence": null,
+                "category": null,
+                "passed": true,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "verified",
+                "anchor_sequence": 5,
+                "events_after_anchor": 0,
+                "message": null
+            },
+            "event_count": 5
+        },
+        {
+            "id": "AT-20",
+            "objective": "Concurrent audit writes keep a single chain and an anchor at the new head.",
+            "attack": "Two processes call the audit service at the same time.",
+            "expectation": "Both events commit, sequences do not collide, and verification passes.",
+            "workers": [
+                {
+                    "worker": 1,
+                    "started": true,
+                    "exit": 0,
+                    "stdout": "WORKER_OK sequence=6",
+                    "stderr": ""
+                },
+                {
+                    "worker": 2,
+                    "started": true,
+                    "exit": 0,
+                    "stdout": "WORKER_OK sequence=7",
+                    "stderr": ""
+                }
+            ],
+            "event_count": 7,
+            "verification": {
+                "total": 7,
+                "valid": 7,
+                "invalid": 0,
+                "first_sequence": null,
+                "category": null,
+                "passed": true,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 7,
+                "uncovered_events": 4,
+                "anchor_protection": "verified",
+                "anchor_sequence": 7,
+                "events_after_anchor": 0,
+                "message": null
+            }
+        },
+        {
+            "id": "AT-21",
+            "objective": "Detect a missing or outdated independent anchor.",
+            "attack": "Delete the anchor file, then repeat with only the first anchor line restored.",
+            "expectation": "A missing anchor is not treated as valid history.",
+            "before": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "after": {
+                "rows": [
+                    {
+                        "sequence": 1,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "auth.login.succeeded",
+                        "occurred_at": "2026-12-04T06:09:38.845195Z",
+                        "tag": "d4f4dac4\u2026ae33"
+                    },
+                    {
+                        "sequence": 2,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.created",
+                        "occurred_at": "2026-12-04T06:09:38.856942Z",
+                        "tag": "f09e1394\u2026f1b8"
+                    },
+                    {
+                        "sequence": 3,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.confirmed",
+                        "occurred_at": "2026-12-04T06:09:38.870915Z",
+                        "tag": "730dbc0a\u202644e4"
+                    },
+                    {
+                        "sequence": 4,
+                        "actor_user_id": 102,
+                        "actor_role": "hospital-staff",
+                        "action": "staff.appointment.rescheduled",
+                        "occurred_at": "2026-12-04T06:09:38.884830Z",
+                        "tag": "82f8c1a1\u2026a725"
+                    },
+                    {
+                        "sequence": 5,
+                        "actor_user_id": 101,
+                        "actor_role": "patient",
+                        "action": "patient.appointment.cancelled",
+                        "occurred_at": "2026-12-04T06:09:38.896135Z",
+                        "tag": "317aa2ac\u2026b62b"
+                    }
+                ],
+                "state": {
+                    "last_sequence": 5,
+                    "last_tag": "317aa2ac\u2026b62b"
+                }
+            },
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 1,
+                "first_sequence": null,
+                "category": "anchor",
+                "passed": false,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "missing",
+                "anchor_sequence": null,
+                "events_after_anchor": null,
+                "message": "Independent anchor protection is configured, but the anchor file is missing."
+            },
+            "restored_passed": true
+        },
+        {
+            "id": "AT-21B",
+            "objective": "Detect an anchor that lags the committed head.",
+            "attack": "Replace the anchor file with its first line while the database head stays at sequence 5.",
+            "expectation": "Verification fails closed.",
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 1,
+                "first_sequence": 5,
+                "category": "anchor",
+                "passed": false,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "failed",
+                "anchor_sequence": 1,
+                "events_after_anchor": 4,
+                "message": "The audit chain is ahead of the independent anchor."
+            },
+            "restored_passed": false
+        },
+        {
+            "id": "AT-22",
+            "objective": "Record the limit when the isolated test key and the anchor file are both under the attacker's control.",
+            "attack": "Re-sign sequence 5 with the in-process test key, delete the anchor, and write a new anchor for that head.",
+            "expectation": "Verification accepts the replacement. This is a residual risk of key and anchor compromise, not a production key compromise.",
+            "extension": "written",
+            "verification": {
+                "total": 5,
+                "valid": 5,
+                "invalid": 0,
+                "first_sequence": null,
+                "category": null,
+                "passed": true,
+                "checkpoint_protection": "verified",
+                "checkpoint_sequence": 3,
+                "head_sequence": 5,
+                "uncovered_events": 2,
+                "anchor_protection": "verified",
+                "anchor_sequence": 5,
+                "events_after_anchor": 0,
+                "message": null
+            },
+            "key_printed": false
+        },
+        {
+            "id": "AT-23",
+            "objective": "The verification command fails closed and does not print the signing key.",
+            "attack": "Change a protected action, then run mediguide:audit-verify.",
+            "expectation": "Non-zero exit, category reported, key absent from the output.",
+            "exit_code": 1,
+            "category_reported": true,
+            "key_present_in_output": false,
+            "output_excerpt": "+-------------------------+-----------+ | Check | Value | +-------------------------+-----------+ | Total events | 5 | | Valid events | 1 | | Invalid events | 4 | | First failing sequence | 2 | | Chain head sequence | 5 | | Checkpoint protection | unchecked | | Checkpoint sequence | 3 | | Events after checkpoint | none | | Anchor protection | unchecked | | Anchor sequence | 5 | | Events after anchor | none | | Verification result | invalid | +-------------------------+-----------+ Category: mismatch"
+        }
+    ]
+}

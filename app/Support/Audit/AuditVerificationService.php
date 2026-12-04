@@ -38,7 +38,7 @@ class AuditVerificationService
      *     message: ?string
      * }
      */
-    public function verify(?AuditCheckpointStore $store = null): array
+    public function verify(?AuditCheckpointStore $store = null, ?AuditAnchorStore $anchorStore = null): array
     {
         $connection = DB::connection();
         $driver = $connection->getDriverName();
@@ -48,14 +48,16 @@ class AuditVerificationService
         }
 
         $store ??= app(AuditCheckpointStore::class);
+        $anchorStore ??= app(AuditAnchorStore::class);
         $status = $store->status();
+        $anchorStatus = $anchorStore->status();
 
         if (in_array($driver, ['mysql', 'mariadb'], true)) {
             $connection->statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
         }
 
-        return $connection->transaction(function () use ($status): array {
-            return $this->verifySnapshot($status);
+        return $connection->transaction(function () use ($status, $anchorStatus): array {
+            return $this->verifySnapshot($status, $anchorStatus);
         });
     }
 
@@ -87,6 +89,9 @@ class AuditVerificationService
             'checkpoint_sequence' => null,
             'head_sequence' => 0,
             'uncovered_events' => null,
+            'anchor_protection' => 'not_checked',
+            'anchor_sequence' => null,
+            'events_after_anchor' => null,
             'message' => self::OPEN_TRANSACTION_MESSAGE,
         ];
     }
@@ -106,7 +111,7 @@ class AuditVerificationService
      *     message: ?string
      * }
      */
-    private function verifySnapshot(AuditCheckpointStatus $status): array
+    private function verifySnapshot(AuditCheckpointStatus $status, AuditAnchorStatus $anchorStatus): array
     {
         $rows = DB::table(AuditTrailService::EVENTS)->orderBy('sequence')->get();
         $state = DB::table(AuditTrailService::STATE)->where('id', 1)->first();
@@ -219,6 +224,40 @@ class AuditVerificationService
             }
         }
 
+        $anchorSequence = null;
+        $eventsAfterAnchor = null;
+        $anchorProtection = $anchorStatus->state;
+
+        if ($anchorStatus->state === 'inactive') {
+            $anchorProtection = 'inactive';
+        } elseif ($anchorStatus->state !== 'ready' || $anchorStatus->latest === null) {
+            $anchorProtection = $anchorStatus->state;
+
+            if ($failure === null) {
+                $failure = [
+                    'sequence' => null,
+                    'category' => 'anchor',
+                    'message' => $anchorStatus->message,
+                ];
+            }
+        } else {
+            $anchorSequence = $anchorStatus->latest['sequence'];
+            $anchorProtection = 'unchecked';
+
+            if ($failure === null) {
+                $anchorFailure = $this->anchorFailure($anchorStatus, $headSequence, $verifiedTags, $trail);
+
+                if ($anchorFailure === null) {
+                    $anchorProtection = 'verified';
+                    $eventsAfterAnchor = 0;
+                } else {
+                    $failure = $anchorFailure;
+                    $anchorProtection = 'failed';
+                    $eventsAfterAnchor = $headSequence - $anchorSequence;
+                }
+            }
+        }
+
         $total = $rows->count();
 
         return [
@@ -232,8 +271,104 @@ class AuditVerificationService
             'checkpoint_sequence' => $checkpointSequence,
             'head_sequence' => $headSequence,
             'uncovered_events' => $uncovered,
+            'anchor_protection' => $anchorProtection,
+            'anchor_sequence' => $anchorSequence,
+            'events_after_anchor' => $eventsAfterAnchor,
             'message' => $failure['message'] ?? null,
         ];
+    }
+
+    /**
+     * @param  array<int, string>  $verifiedTags
+     * @return array{sequence: ?int, category: string, message: string}|null
+     */
+    private function anchorFailure(AuditAnchorStatus $status, int $headSequence, array $verifiedTags, AuditTrailService $trail): ?array
+    {
+        $previousSignature = null;
+
+        foreach ($status->records as $record) {
+            $inspected = AuditAnchorRecord::inspect($record);
+
+            if ($inspected['anchor'] === null) {
+                return [
+                    'sequence' => null,
+                    'category' => 'anchor',
+                    'message' => $inspected['message'],
+                ];
+            }
+
+            $anchor = $inspected['anchor'];
+
+            try {
+                $key = $trail->keyForVersion($anchor['key_version']);
+            } catch (AuditTrailException) {
+                return [
+                    'sequence' => $anchor['sequence'],
+                    'category' => 'unknown_key',
+                    'message' => 'The independent anchor uses an unknown key version.',
+                ];
+            }
+
+            $expectedPrevious = $previousSignature ?? $trail->genesisTag($anchor['key_version']);
+
+            if (! $this->matches($expectedPrevious, $anchor['previous_anchor_tag'])) {
+                return [
+                    'sequence' => $anchor['sequence'],
+                    'category' => 'anchor',
+                    'message' => 'The independent anchor history is not continuous.',
+                ];
+            }
+
+            $expected = hash_hmac('sha256', CanonicalAuditEvent::anchor($anchor), $key);
+
+            if (! $this->matches($expected, $anchor['anchor_tag'])) {
+                return [
+                    'sequence' => $anchor['sequence'],
+                    'category' => 'anchor',
+                    'message' => 'The independent anchor signature is invalid.',
+                ];
+            }
+
+            $previousSignature = $anchor['anchor_tag'];
+        }
+
+        $latest = $status->latest;
+
+        if ($latest === null) {
+            return [
+                'sequence' => null,
+                'category' => 'anchor',
+                'message' => 'Independent anchor protection is configured, but the anchor file is empty.',
+            ];
+        }
+
+        if ($headSequence < $latest['sequence']) {
+            return [
+                'sequence' => $latest['sequence'],
+                'category' => 'anchor',
+                'message' => 'The independent anchor is ahead of the audit chain.',
+            ];
+        }
+
+        if ($headSequence > $latest['sequence']) {
+            return [
+                'sequence' => $headSequence,
+                'category' => 'anchor',
+                'message' => 'The audit chain is ahead of the independent anchor.',
+            ];
+        }
+
+        $eventTag = $verifiedTags[$latest['sequence']] ?? null;
+
+        if (! is_string($eventTag) || ! $this->matches($eventTag, $latest['tag'])) {
+            return [
+                'sequence' => $latest['sequence'],
+                'category' => 'anchor',
+                'message' => 'The independent anchor does not match the audit event at its sequence.',
+            ];
+        }
+
+        return null;
     }
 
     /**

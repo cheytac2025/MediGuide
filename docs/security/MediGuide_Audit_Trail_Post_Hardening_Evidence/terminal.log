@@ -1,0 +1,36 @@
+ENGINE=10.4.32-MariaDB
+DATABASE=mediguide_audit_attack
+HOST=127.0.0.1:3307
+KEY_CONFIGURED=yes LENGTH=32 PRINTED=no
+CHECKPOINT_OUTSIDE_PROJECT=yes
+ANCHOR_OUTSIDE_PROJECT=yes
+AT-01 verify_passed=yes category=none first=none valid=5/5 checkpoint=verified anchor=verified restored=yes
+AT-02 verify_passed=no category=mismatch first=2 valid=1/5 checkpoint=unchecked anchor=unchecked restored=yes
+AT-03 verify_passed=no category=mismatch first=3 valid=2/5 checkpoint=unchecked anchor=unchecked restored=yes
+AT-04 verify_passed=no category=mismatch first=2 valid=1/5 checkpoint=unchecked anchor=unchecked restored=yes
+AT-05 verify_passed=no category=gap first=3 valid=2/4 checkpoint=unchecked anchor=unchecked restored=yes
+AT-06 verify_passed=no category=mismatch first=6 valid=5/6 checkpoint=unchecked anchor=unchecked restored=yes
+AT-07 verify_passed=no category=mismatch first=4 valid=3/5 checkpoint=unchecked anchor=unchecked restored=yes
+AT-08 verify_passed=no category=gap first=2 valid=1/4 checkpoint=unchecked anchor=unchecked restored=yes
+AT-09 verify_passed=no category=anchor first=5 valid=3/3 checkpoint=verified anchor=failed restored=yes
+AT-09B verify_passed=no category=state first=5 valid=3/3 checkpoint=unchecked anchor=unchecked restored=yes
+AT-10 verify_passed=no category=checkpoint first=3 valid=5/5 checkpoint=failed anchor=unchecked restored=yes
+AT-11 model_update=Audit_events_are_append-only_and_cannot_be_updated.
+AT-11 routes=none
+AT-11 chain_still_valid=yes
+AT-12 verify_passed=no category=mismatch first=1 valid=0/5 checkpoint=unchecked anchor=unchecked restored=yes
+AT-13 verify_passed=no category=mismatch first=2 valid=1/5 checkpoint=unchecked anchor=unchecked restored=yes
+AT-13B key_holder_rewrite_accepted=no
+AT-14 restored_passed=yes valid=5/5 anchor=verified
+AT-15 update_allowed=no sqlstate=42000 rewind_allowed=no insert_allowed=yes
+AT-16 delete_allowed=no sqlstate=42000
+AT-17 verify_passed=no category=anchor first=5 valid=5/5 checkpoint=verified anchor=failed restored=yes
+AT-18 event_recorded=yes count=6 verify_passed=no category=anchor
+AT-19 before=fail extension=written after=pass events=5
+AT-20 events=7 verify_passed=yes anchor=verified
+AT-21 verify_passed=no category=anchor first=none valid=5/5 checkpoint=verified anchor=missing restored=yes
+AT-21B verify_passed=no category=anchor message=The_audit_chain_is_ahead_of_the_independent_anchor.
+AT-22 rewrite_accepted=yes anchor=verified
+AT-23 exit=1 category_reported=yes key_present=no
+AT-23 restored_passed=yes
+RESULTS_WRITTEN=yes

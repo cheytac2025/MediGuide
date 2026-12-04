@@ -1,0 +1,23 @@
+EV-03 Production read-only verification
+Captured: 2026-12-04
+Host: mediguide@189.31.38.114
+Command: cd /var/www/mediguide && git rev-parse HEAD && mysql --version && php artisan mediguide:audit-verify
+No rows were inserted, updated, or deleted. The checkpoint was not refreshed.
+
+GIT=acfdebddbf33729b171469d89975be1f4d28d0b5
+mysql  Ver 8.0.46-0ubuntu0.24.04.5 for Linux on x86_64 ((Ubuntu))
++-------------------------+----------+
+| Check                   | Value    |
++-------------------------+----------+
+| Total events            | 169      |
+| Valid events            | 169      |
+| Invalid events          | 0        |
+| First failing sequence  | none     |
+| Chain head sequence     | 169      |
+| Checkpoint protection   | verified |
+| Checkpoint sequence     | 111      |
+| Events after checkpoint | 58       |
+| Verification result     | valid    |
++-------------------------+----------+
+Events after the checkpoint are not covered by it.
+Deletion confined to that tail may remain undetected.

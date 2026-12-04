@@ -1,0 +1,18 @@
+DEMO database=mediguide_audit_attack engine=10.4.32-MariaDB
+KEY_CONFIGURED=yes PRINTED=no
+ANCHOR_OUTSIDE_PROJECT=yes
+STEP original records
+sequence=1 actor=101 role=patient action=auth.login.succeeded
+sequence=2 actor=101 role=patient action=patient.appointment.created
+sequence=3 actor=102 role=hospital-staff action=staff.appointment.confirmed
+STEP baseline verification passed=yes valid=3/3 category=none anchor=verified anchor_sequence=3 head=3 message=none
+STEP authorized cancellation recorded sequence=4
+STEP verification after authorized action passed=yes valid=4/4 category=none anchor=verified anchor_sequence=4 head=4 message=none
+STEP direct SQL changed the action on sequence 2
+database accepted the update
+STEP verification after SQL modification passed=no valid=1/4 category=mismatch anchor=unchecked anchor_sequence=4 head=4 message=none
+STEP AT-09 deleted events after sequence 3 and rewound audit_chain_state to 3
+remaining_sequences=1,2,3
+STEP AT-09 verification passed=no valid=3/3 category=anchor anchor=failed anchor_sequence=4 head=3 message=The independent anchor is ahead of the audit chain.
+STEP restored verification passed=yes valid=4/4 category=none anchor=verified anchor_sequence=4 head=4 message=none
+DEMO_COMPLETE

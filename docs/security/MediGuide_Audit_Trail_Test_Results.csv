@@ -1,0 +1,17 @@
+test_id,attack_scenario,stride_category,expected_result,actual_result,status,evidence_reference
+AT-01,Baseline verification of a valid synthetic chain,R-02,All 5 events valid and checkpoint verified,verify_passed=yes valid=5/5 checkpoint=verified,Pass,EV-01 EV-02
+AT-02,Direct modification of a protected event action,R-02,Unauthorized modification detected,category=mismatch first=2 valid=1/5,Pass,EV-01 EV-02
+AT-03,Modification of the recorded actor,R-01; R-02,Unauthorized attribution change detected,category=mismatch first=3 valid=2/5,Pass,EV-01 EV-02
+AT-04,Modification of a protected timestamp,R-02,Unauthorized modification detected,category=mismatch first=2 valid=1/5,Pass,EV-01 EV-02
+AT-05,Deletion of a middle event,R-02,Chain gap detected,category=gap first=3 valid=2/4,Pass,EV-01 EV-02
+AT-06,Insertion of an event outside the audit service,R-02,Invalid event or chain break detected,category=mismatch first=6 valid=5/6,Pass,EV-01 EV-02
+AT-07,Modification of a stored integrity tag,R-02,Hash verification fails,category=mismatch first=4 valid=3/5,Pass,EV-01 EV-02
+AT-08,Deletion of an event covered by the checkpoint,R-02,Chain truncation detected,category=gap first=2 valid=1/4,Pass,EV-01 EV-02
+AT-09,Deletion of the uncheckpointed tail with chain head rewound to the checkpoint,R-02,Record whether detection occurs; do not treat a miss as a control success,verify_passed=yes valid=3/3 checkpoint=verified after sequences 4 and 5 were deleted and state rewound to 3,Partial,EV-01 EV-02
+AT-10,Modification of the checkpoint signature,R-02,Checkpoint integrity verification fails,category=checkpoint message=The checkpoint signature is invalid. events still 5/5,Pass,EV-01 EV-02
+AT-11,Application-level update delete or insert,E-03,Modification through existing application interfaces denied,Eloquent update/delete/insert threw; POST /audit-events /admin/audit /admin/audit-events /patient/audit returned 404; no audit route; chain remained valid,Pass,EV-01 EV-02
+AT-12,Alteration of historical attribution after a legitimate action,R-01; R-02,Unauthorized alteration detected,category=mismatch first=1 valid=0/5,Pass,EV-01 EV-02
+AT-13,Reconstruction of a valid chain without the signing key,R-02,Replacement chain rejected,category=mismatch first=2 valid=1/5 using a different 32-byte key,Pass,EV-01 EV-02
+AT-14,Restoration of the original synthetic fixture,R-02,All original events valid,restored_passed=yes valid=5/5,Pass,EV-01 EV-02
+AT-09B,Supplemental: tail deletion without rewinding chain state,R-02,Not a required control case,category=state first=5 valid=3/3 checkpoint=unchecked,Observation,EV-01 EV-02
+AT-13B,Supplemental: rewrite by a holder of the test key,R-02,Not a successful control,key_holder_rewrite_accepted=yes,Limitation,EV-01 EV-02

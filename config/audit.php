@@ -81,6 +81,34 @@ return [
     | empty, protected checkpoint storage and off-machine retention are
     | inactive.
     |
+    | MEDIGUIDE_AUDIT_ANCHOR_PATH is a second file, also outside the web root.
+    | It is not another table in the audit database. After the outermost
+    | database transaction commits, the application appends an HMAC for that
+    | event's sequence. The write is skipped when a later sequence is already
+    | anchored, so concurrent commits cannot move the anchor backward.
+    |
+    | Verification reads this file before the database snapshot. A pass
+    | requires the latest anchor sequence to equal the chain head and the
+    | anchored tag to equal that event. A head behind the anchor is a
+    | truncated chain, including a tail deletion that also rewinds
+    | audit_chain_state. A head ahead of the anchor is a missing anchor, and
+    | it is not accepted as valid history. A missing, unreadable, or invalid
+    | file fails verification. The command does not recreate it.
+    |
+    | The interval that remains is the time after the database commit and
+    | before that file is flushed. A crash in that interval leaves a
+    | committed event with no new anchor. The next verification fails closed
+    | until mediguide:audit-anchor --execute extends the file forward.
+    | Extension refuses when the anchor is ahead of the database. Enrollment
+    | of a missing file requires --enroll and is an operator decision, not
+    | an automatic acceptance of a deleted anchor.
+    |
+    | A checkpoint may still lag behind the head. The anchor is the control
+    | that closes that lag for a database-only attacker. Neither file makes
+    | the table immutable. A privileged database administrator can still
+    | change rows. An attacker who can also rewrite this file and who has
+    | the audit key can produce a history verification accepts.
+    |
     */
 
     'key' => env('MEDIGUIDE_AUDIT_KEY'),
@@ -92,5 +120,7 @@ return [
     'version' => 1,
 
     'checkpoint_path' => env('MEDIGUIDE_AUDIT_CHECKPOINT_PATH', ''),
+
+    'anchor_path' => env('MEDIGUIDE_AUDIT_ANCHOR_PATH', ''),
 
 ];

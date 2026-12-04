@@ -1,0 +1,14 @@
+-- Proposed grants for the MediGuide application account.
+-- Apply only after a reviewed change window. Do not run this against production
+-- as part of an unattended deploy. Replace the account name and host.
+--
+-- The application inserts audit_events and updates audit_chain_state forward.
+-- It does not need DELETE, DROP, ALTER, or UPDATE on audit_events.
+-- Triggers in 2026_12_04_160000_add_audit_append_only_triggers.php block a
+-- rewind of audit_chain_state for accounts that cannot drop triggers.
+-- A privileged database administrator can still drop the triggers and edit rows.
+
+-- GRANT SELECT, INSERT ON mediguide.audit_events TO 'mediguide_app'@'localhost';
+-- GRANT SELECT, UPDATE ON mediguide.audit_chain_state TO 'mediguide_app'@'localhost';
+-- REVOKE UPDATE, DELETE, DROP, ALTER ON mediguide.audit_events FROM 'mediguide_app'@'localhost';
+-- REVOKE DELETE, DROP, ALTER ON mediguide.audit_chain_state FROM 'mediguide_app'@'localhost';

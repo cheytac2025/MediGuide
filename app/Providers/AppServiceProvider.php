@@ -8,9 +8,13 @@ use App\Models\Appointment;
 use App\Models\Patient;
 use App\Observers\RecordIntegrityObserver;
 use App\Support\AiSafetyEvidenceShadow;
+use App\Support\Audit\AuditAnchorStore;
 use App\Support\Audit\AuditCheckpointStore;
+use App\Support\Audit\FileAuditAnchorStore;
 use App\Support\Audit\FileAuditCheckpointStore;
+use App\Support\Audit\InactiveAuditAnchorStore;
 use App\Support\Audit\InactiveAuditCheckpointStore;
+use App\Support\Audit\MisconfiguredAuditAnchorStore;
 use App\Support\Audit\MisconfiguredAuditCheckpointStore;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Failed;
@@ -47,6 +51,19 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return new FileAuditCheckpointStore($path);
+        });
+        $this->app->singleton(AuditAnchorStore::class, function (): AuditAnchorStore {
+            $path = config('audit.anchor_path');
+
+            if (! is_string($path) || $path === '') {
+                return new InactiveAuditAnchorStore;
+            }
+
+            if (! FileAuditCheckpointStore::pathIsOutsideWebRoot($path)) {
+                return new MisconfiguredAuditAnchorStore;
+            }
+
+            return new FileAuditAnchorStore($path);
         });
     }
 

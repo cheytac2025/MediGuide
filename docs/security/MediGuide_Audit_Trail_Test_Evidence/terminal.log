@@ -1,0 +1,24 @@
+ENGINE=10.4.32-MariaDB
+DATABASE=mediguide_audit_attack
+HOST=127.0.0.1:3307
+KEY_CONFIGURED=yes LENGTH=32 PRINTED=no
+CHECKPOINT_OUTSIDE_PROJECT=yes
+AT-01 verify_passed=yes category=none first=none valid=5/5 checkpoint=verified restored=yes
+AT-02 verify_passed=no category=mismatch first=2 valid=1/5 checkpoint=unchecked restored=yes
+AT-03 verify_passed=no category=mismatch first=3 valid=2/5 checkpoint=unchecked restored=yes
+AT-04 verify_passed=no category=mismatch first=2 valid=1/5 checkpoint=unchecked restored=yes
+AT-05 verify_passed=no category=gap first=3 valid=2/4 checkpoint=unchecked restored=yes
+AT-06 verify_passed=no category=mismatch first=6 valid=5/6 checkpoint=unchecked restored=yes
+AT-07 verify_passed=no category=mismatch first=4 valid=3/5 checkpoint=unchecked restored=yes
+AT-08 verify_passed=no category=gap first=2 valid=1/4 checkpoint=unchecked restored=yes
+AT-09 verify_passed=yes category=none first=none valid=3/3 checkpoint=verified restored=yes
+AT-09B verify_passed=no category=state first=5 valid=3/3 checkpoint=unchecked restored=yes
+AT-10 verify_passed=no category=checkpoint first=3 valid=5/5 checkpoint=failed restored=yes
+AT-11 model_update=Audit_events_are_append-only_and_cannot_be_updated.
+AT-11 routes=none
+AT-11 chain_still_valid=yes
+AT-12 verify_passed=no category=mismatch first=1 valid=0/5 checkpoint=unchecked restored=yes
+AT-13 verify_passed=no category=mismatch first=2 valid=1/5 checkpoint=unchecked restored=yes
+AT-13B key_holder_rewrite_accepted=yes
+AT-14 restored_passed=yes valid=5/5
+RESULTS_WRITTEN=yes

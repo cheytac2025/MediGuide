@@ -13,6 +13,8 @@ final class CanonicalAuditEvent
 
     public const CHECKPOINT_DOMAIN = 'mediguide.audit.checkpoint.v1';
 
+    public const ANCHOR_DOMAIN = 'mediguide.audit.anchor.v1';
+
     /**
      * @param  array<string, mixed>  $context
      */
@@ -50,6 +52,20 @@ final class CanonicalAuditEvent
         return self::CHECKPOINT_DOMAIN."\n".self::encode([
             'key_version' => (int) $head['key_version'],
             'occurred_at' => (string) $head['occurred_at'],
+            'sequence' => (int) $head['sequence'],
+            'tag' => (string) $head['tag'],
+        ]);
+    }
+
+    /**
+     * @param  array{sequence: int, tag: string, key_version: int, occurred_at: string, previous_anchor_tag: string}  $head
+     */
+    public static function anchor(array $head): string
+    {
+        return self::ANCHOR_DOMAIN."\n".self::encode([
+            'key_version' => (int) $head['key_version'],
+            'occurred_at' => (string) $head['occurred_at'],
+            'previous_anchor_tag' => (string) $head['previous_anchor_tag'],
             'sequence' => (int) $head['sequence'],
             'tag' => (string) $head['tag'],
         ]);
